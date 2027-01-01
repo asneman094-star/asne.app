@@ -1,0 +1,1189 @@
+<!DOCTYPE html>
+<html lang="am">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ASNE | የሙዚቃ ቤት ሽያጭ እና ትርፍ መዝገብ</title>
+    <style>
+        :root {
+            --bg-dark: #070b09;
+            --card-bg: rgba(13, 22, 18, 0.92);
+            --input-bg: rgba(8, 14, 11, 0.95);
+            --border-color: #14532d;
+            --neon-green: #00ff41;
+            --text-main: #e2fbe8;
+            --text-muted: #86efac;
+            --green: #00ff41;
+            --yellow: #facc15;
+            --red: #ff3333;
+            --blue: #38bdf8;
+            --gradient-btn: linear-gradient(90deg, #059669 0%, #00ff41 100%);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Consolas', 'Courier New', 'Segoe UI', monospace, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            padding: 20px;
+            min-height: 100vh;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        #matrixCanvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            opacity: 0.35;
+        }
+
+        /* Watermark ASNE in background */
+        .bg-watermark {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) rotate(-15deg);
+            font-size: 16vw;
+            font-weight: 900;
+            letter-spacing: 25px;
+            color: rgba(0, 255, 65, 0.045);
+            pointer-events: none;
+            z-index: 0;
+            user-select: none;
+            text-shadow: 0 0 30px rgba(0, 255, 65, 0.08);
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* ASNE Custom Brand Logo */
+        .asne-logo-box {
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            background: linear-gradient(135deg, #041c0e 0%, #0b3b1e 100%);
+            border: 2px solid var(--neon-green);
+            padding: 8px 18px;
+            border-radius: 10px;
+            box-shadow: 0 0 18px rgba(0, 255, 65, 0.45), inset 0 0 10px rgba(0, 255, 65, 0.25);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .asne-logo-icon {
+            width: 36px;
+            height: 36px;
+            background: var(--neon-green);
+            color: #031207;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 900;
+            font-size: 1.3rem;
+            box-shadow: 0 0 12px var(--neon-green);
+        }
+
+        .asne-logo-text {
+            font-size: 1.7rem;
+            font-weight: 900;
+            letter-spacing: 5px;
+            color: #ffffff;
+            text-shadow: 0 0 8px var(--neon-green), 0 0 18px var(--neon-green);
+        }
+
+        .asne-logo-sub {
+            font-size: 0.65rem;
+            color: #facc15;
+            letter-spacing: 2px;
+            display: block;
+            margin-top: -2px;
+        }
+
+        @keyframes pulseGlow {
+            0%, 100% { box-shadow: 0 0 15px rgba(0, 255, 65, 0.45); }
+            50% { box-shadow: 0 0 28px rgba(0, 255, 65, 0.85); }
+        }
+
+        .asne-logo-box {
+            animation: pulseGlow 3s infinite ease-in-out;
+        }
+
+        header {
+            background-color: var(--card-bg);
+            padding: 15px 25px;
+            border-radius: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            border: 1px solid var(--neon-green);
+            box-shadow: 0 0 15px rgba(0, 255, 65, 0.2);
+            margin-bottom: 20px;
+        }
+
+        .brand-header-wrap {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .logo-title {
+            font-size: 1.15rem;
+            font-weight: bold;
+            color: var(--neon-green);
+            text-shadow: 0 0 8px rgba(0, 255, 65, 0.5);
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .btn-top {
+            background-color: #0d1f15;
+            color: var(--neon-green);
+            border: 1px solid var(--neon-green);
+            padding: 8px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.88rem;
+            transition: 0.2s;
+        }
+
+        .btn-top:hover {
+            background-color: var(--neon-green);
+            color: #000;
+            font-weight: bold;
+        }
+
+        .btn-lang {
+            background-color: #052e16;
+            color: #facc15;
+            border: 1px solid #facc15;
+            font-weight: bold;
+        }
+
+        .btn-lang:hover {
+            background-color: #facc15;
+            color: #000;
+        }
+
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .card {
+            background-color: var(--card-bg);
+            padding: 20px;
+            border-radius: 10px;
+            border: 1px solid var(--border-color);
+            box-shadow: 0 0 10px rgba(0, 255, 65, 0.1);
+            text-align: center;
+            position: relative;
+        }
+
+        .card-tag {
+            position: absolute;
+            top: 8px;
+            right: 10px;
+            font-size: 0.65rem;
+            color: rgba(0, 255, 65, 0.45);
+            letter-spacing: 1px;
+            font-weight: bold;
+        }
+
+        .card h4 {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            margin-bottom: 10px;
+        }
+
+        .card .amount {
+            font-size: 1.5rem;
+            font-weight: bold;
+        }
+
+        .amount.green { color: var(--green); text-shadow: 0 0 5px rgba(0,255,65,0.4); }
+        .amount.yellow { color: var(--yellow); }
+        .amount.red { color: var(--red); }
+        .amount.blue { color: var(--blue); }
+
+        .form-box {
+            background-color: var(--card-bg);
+            padding: 25px;
+            border-radius: 10px;
+            border: 1px solid var(--border-color);
+            margin-bottom: 25px;
+            position: relative;
+        }
+
+        .section-brand-strip {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px dashed var(--border-color);
+            padding-bottom: 10px;
+            margin-bottom: 15px;
+            font-size: 0.85rem;
+            color: #facc15;
+            letter-spacing: 1.5px;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 6px;
+            font-size: 0.9rem;
+            color: var(--text-muted);
+        }
+
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 12px;
+            background-color: var(--input-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            color: var(--neon-green);
+            font-size: 0.95rem;
+        }
+
+        .form-group input:focus, .form-group select:focus {
+            outline: none;
+            border-color: var(--neon-green);
+            box-shadow: 0 0 8px rgba(0, 255, 65, 0.4);
+        }
+
+        .live-profit {
+            background-color: var(--input-bg);
+            padding: 12px 15px;
+            border-radius: 6px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            border: 1px solid var(--border-color);
+        }
+
+        .btn-submit {
+            width: 100%;
+            padding: 14px;
+            background: var(--gradient-btn);
+            border: none;
+            border-radius: 6px;
+            color: #021206;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.2s;
+            box-shadow: 0 0 12px rgba(0, 255, 65, 0.4);
+        }
+
+        .btn-submit:hover {
+            opacity: 0.9;
+            box-shadow: 0 0 20px rgba(0, 255, 65, 0.7);
+        }
+
+        .table-box {
+            background-color: var(--card-bg);
+            padding: 25px;
+            border-radius: 10px;
+            border: 1px solid var(--border-color);
+        }
+
+        .table-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .btn-excel {
+            background-color: #065f46;
+            color: #a7f3d0;
+            border: 1px solid var(--neon-green);
+            padding: 8px 14px;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        .btn-clear {
+            background-color: #450a0a;
+            color: #fecaca;
+            border: 1px solid #ef4444;
+            padding: 8px 14px;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        .table-responsive {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+        }
+
+        th, td {
+            padding: 12px 15px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        th {
+            color: var(--neon-green);
+            font-size: 0.9rem;
+        }
+
+        .btn-delete {
+            background-color: #7f1d1d;
+            color: white;
+            border: 1px solid #ef4444;
+            padding: 5px 10px;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        .btn-delete:hover {
+            background-color: #ef4444;
+        }
+
+        footer.asne-footer {
+            margin-top: 25px;
+            text-align: center;
+            padding: 15px;
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            letter-spacing: 1.5px;
+        }
+
+        footer.asne-footer strong {
+            color: #facc15;
+            text-shadow: 0 0 8px rgba(250, 204, 21, 0.5);
+            font-size: 1.05rem;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(3, 8, 5, 0.95);
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .modal-content {
+            background: #09130e;
+            padding: 30px;
+            border-radius: 10px;
+            border: 2px solid var(--neon-green);
+            box-shadow: 0 0 25px rgba(0, 255, 65, 0.35);
+            width: 90%;
+            max-width: 400px;
+            text-align: center;
+        }
+
+        .hacker-badge {
+            font-size: 0.8rem;
+            color: var(--neon-green);
+            letter-spacing: 2px;
+            margin-bottom: 12px;
+            display: block;
+        }
+
+        .calc-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 8px;
+            margin-top: 15px;
+        }
+
+        .calc-btn {
+            padding: 15px;
+            font-size: 1.1rem;
+            background: #0d1f15;
+            color: var(--neon-green);
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        .calc-btn:hover { background: #14532d; }
+
+        #toastMsg {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: #052e16;
+            color: var(--neon-green);
+            border: 1px solid var(--neon-green);
+            padding: 12px 20px;
+            border-radius: 8px;
+            box-shadow: 0 0 15px rgba(0,255,65,0.4);
+            display: none;
+            z-index: 2000;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+
+<canvas id="matrixCanvas"></canvas>
+<div class="bg-watermark">ASNE</div>
+
+<div id="toastMsg"></div>
+
+<div class="container">
+    <header>
+        <div class="brand-header-wrap">
+            <div class="asne-logo-box">
+                <div class="asne-logo-icon">🎧</div>
+                <div>
+                    <div class="asne-logo-text">ASNE</div>
+                    <span class="asne-logo-sub">MUSIC &amp; TECH PRO</span>
+                </div>
+            </div>
+            <div class="logo-title" id="appTitle">የሙዚቃ ቤት ሽያጭ እና ትርፍ መዝገብ</div>
+        </div>
+        <div class="header-actions">
+            <button type="button" class="btn-top btn-lang" id="btnLang" onclick="toggleLanguage()">🌐 English</button>
+            <button type="button" class="btn-top" id="btnCalc" onclick="openCalc()">🧮 ካልኩሌተር</button>
+            <button type="button" class="btn-top" id="btnChangePass" onclick="changePassword()">🔑 የይለፍ ቃል ቀይር</button>
+            <button type="button" class="btn-top" id="btnLock" onclick="lockScreen()">🔒 ቆልፍ</button>
+        </div>
+    </header>
+
+    <div class="summary-grid">
+        <div class="card">
+            <span class="card-tag">ASNE</span>
+            <h4 id="lblTotalSales">ጠቅላላ የተሸጠበት (ገቢ)</h4>
+            <div class="amount green" id="totalSales">0.00 ብር</div>
+        </div>
+        <div class="card">
+            <span class="card-tag">ASNE</span>
+            <h4 id="lblTotalCost">ጠቅላላ የእቃ መግዣ ዋጋ</h4>
+            <div class="amount yellow" id="totalCost">0.00 ብር</div>
+        </div>
+        <div class="card">
+            <span class="card-tag">ASNE</span>
+            <h4 id="lblTotalExpense">ጠቅላላ የስራ ማስኬጃ ወጪ</h4>
+            <div class="amount red" id="totalExpense">0.00 ብር</div>
+        </div>
+        <div class="card">
+            <span class="card-tag">ASNE</span>
+            <h4 id="lblNetProfit">የተጣራ ትርፍ (Net Profit)</h4>
+            <div class="amount blue" id="netProfit">0.00 ብር</div>
+        </div>
+    </div>
+
+    <div class="form-box">
+        <div class="section-brand-strip">
+            <span>⚡ ASNE SALES TERMINAL</span>
+            <span>[ SYSTEM: ACTIVE ]</span>
+        </div>
+        <div class="form-grid">
+            <div class="form-group">
+                <label id="lblTxType">የዝውውር አይነት</label>
+                <select id="txType" onchange="toggleFields()">
+                    <option value="sale" id="optSale">የእቃ ሽያጭ / አገልግሎት (የተገዛበት እና የተሸጠበት)</option>
+                    <option value="expense" id="optExpense">ሌላ ወጪ (የቤት ኪራይ፣ መብራት፣ ወዘተ)</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label id="lblCategory">ዘርፍ / የእቃ አይነት</label>
+                <select id="category">
+                    <option value="flash" id="catFlash">ፍላሽ / ሚሞሪ ካርድ</option>
+                    <option value="music" id="catMusic">ሙዚቃ መጫን / አገልግሎት</option>
+                    <option value="speaker" id="catSpeaker">ስፒከር / ኤርፎን / ገመድ</option>
+                    <option value="studio" id="catStudio">ስቱዲዮ ቀረጻ / ሚክሲንግ</option>
+                    <option value="rent" id="catRent">የቤት ኪራይ / መብራት</option>
+                    <option value="other" id="catOther">ሌላ</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label id="lblDate">ቀን</label>
+                <input type="date" id="txDate">
+            </div>
+        </div>
+
+        <div class="form-grid">
+            <div class="form-group" id="buyPriceGroup">
+                <label id="lblBuyPrice">እቃው የተገዛበት ዋጋ (በብር)</label>
+                <input type="number" id="buyPrice" placeholder="ለምሳሌ: 350" oninput="calcLiveProfit()">
+            </div>
+            <div class="form-group">
+                <label id="sellPriceLabel">እቃው የተሸጠበት ዋጋ (በብር)</label>
+                <input type="number" id="sellPrice" placeholder="ለምሳሌ: 500" oninput="calcLiveProfit()">
+            </div>
+            <div class="form-group">
+                <label id="lblDesc">የእቃው ስም / ማብራሪያ</label>
+                <input type="text" id="description" placeholder="ለምሳሌ: 32GB ፍላሽ / ለአበበ">
+            </div>
+        </div>
+
+        <div class="live-profit">
+            <span id="lblLiveProfit">ከዚህ ሽያጭ የሚገኝ ትርፍ፦</span>
+            <strong id="liveProfitText" style="color: #00ff41;">0.00 ብር</strong>
+        </div>
+
+        <button type="button" class="btn-submit" id="btnSubmit" onclick="addRecord()">+ መዝግብ</button>
+    </div>
+
+    <div class="table-box">
+        <div class="table-header">
+            <h3 id="tblTitle">&gt;_ ASNE | የተመዘገቡ ዝውውሮች ዝርዝር</h3>
+            <div>
+                <button type="button" class="btn-excel" id="btnExcel" onclick="exportCSV()">📥 ወደ Excel (CSV) አውርድ</button>
+                <button type="button" class="btn-clear" id="btnClearAll" onclick="requestDeleteAll()">🗑️ ሁሉንም አጥፋ</button>
+            </div>
+        </div>
+        <div class="table-responsive">
+            <table>
+                <thead>
+                    <tr>
+                        <th id="thDate">ቀን</th>
+                        <th id="thCat">ዘርፍ እና ማብራሪያ</th>
+                        <th id="thBuy">የተገዛበት ዋጋ</th>
+                        <th id="thSell">የተሸጠበት ዋጋ</th>
+                        <th id="thExp">ሌላ ወጪ</th>
+                        <th id="thProfit">ትርፍ / ኪሳራ</th>
+                        <th id="thAction">ድርጊት</th>
+                    </tr>
+                </thead>
+                <tbody id="recordsTable"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <footer class="asne-footer">
+        ⚡ POWERED BY <strong>ASNE</strong> MUSIC SHOP SYSTEM &copy; 2027 ⚡
+    </footer>
+</div>
+
+<!-- Startup & Lock Screen Modal -->
+<div class="modal" id="lockModal" style="display: flex;">
+    <div class="modal-content">
+        <div style="display:flex; justify-content:flex-end; margin-bottom:12px;">
+            <button type="button" class="btn-top btn-lang" id="btnLangLock" onclick="toggleLanguage()" style="padding:4px 10px; font-size:0.8rem;">🌐 English</button>
+        </div>
+        <div style="margin-bottom: 15px;">
+            <div class="asne-logo-box">
+                <div class="asne-logo-icon">🎧</div>
+                <div>
+                    <div class="asne-logo-text">ASNE</div>
+                    <span class="asne-logo-sub">SECURE VAULT</span>
+                </div>
+            </div>
+        </div>
+        <span class="hacker-badge">[ ACCESS RESTRICTED // ASNE SECURITY ]</span>
+        <h3 id="lockTitle" style="margin-bottom: 10px; color: #00ff41;">🔒 ወደ ASNE ሲስተም ለመግባት የይለፍ ቃል ያስገቡ</h3>
+        <p id="lockHint" style="font-size: 0.8rem; color: #86efac; margin-bottom: 15px;">ነባሪ የይለፍ ቃል: 1234</p>
+        <input type="password" id="unlockPassInput" placeholder="የይለፍ ቃል ያስገቡ..." onkeydown="if(event.key==='Enter') unlockScreen()" style="width:100%; padding:12px; margin-bottom:15px; background:#050a07; border:1px solid #00ff41; color:#00ff41; border-radius:6px; text-align:center; font-size:1.1rem;">
+        <button type="button" class="btn-submit" id="btnUnlock" onclick="unlockScreen()">ግባ (UNLOCK)</button>
+    </div>
+</div>
+
+<!-- Delete Verification Modal -->
+<div class="modal" id="deleteModal">
+    <div class="modal-content" style="border-color: #ef4444; box-shadow: 0 0 25px rgba(239, 68, 68, 0.4);">
+        <span class="hacker-badge" style="color: #ef4444;">[ ASNE // DELETE AUTHORIZATION ]</span>
+        <h3 id="deleteModalTitle" style="margin-bottom: 15px; color: #fca5a5;">⚠️ መረጃውን ለማጥፋት የይለፍ ቃል ያስገቡ</h3>
+        <input type="password" id="deletePassInput" placeholder="የይለፍ ቃል ያስገቡ..." onkeydown="if(event.key==='Enter') confirmDeleteAction()" style="width:100%; padding:12px; margin-bottom:15px; background:#050a07; border:1px solid #ef4444; color:#fca5a5; border-radius:6px; text-align:center; font-size:1.1rem;">
+        <div style="display:flex; gap:10px;">
+            <button type="button" class="btn-submit" id="btnConfirmDel" onclick="confirmDeleteAction()" style="background:#ef4444; color:white;">አጥፋ</button>
+            <button type="button" class="btn-top" id="btnCancelDel" onclick="closeDeleteModal()" style="width:100%; border-color:#6b7280; color:#d1d5db;">ተመለስ</button>
+        </div>
+    </div>
+</div>
+
+<!-- Calculator Modal -->
+<div class="modal" id="calcModal">
+    <div class="modal-content">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+            <h4 id="calcTitle" style="color:#00ff41;">🧮 ASNE ካልኩሌተር</h4>
+            <button type="button" onclick="closeCalc()" style="background:none; border:none; color:#00ff41; font-size:1.2rem; cursor:pointer;">✖</button>
+        </div>
+        <input type="text" id="calcDisplay" readonly style="width:100%; padding:12px; font-size:1.3rem; text-align:right; background:#050a07; border:1px solid #00ff41; color:#00ff41; border-radius:6px;">
+        <div class="calc-grid">
+            <button type="button" class="calc-btn" onclick="calcInput('7')">7</button>
+            <button type="button" class="calc-btn" onclick="calcInput('8')">8</button>
+            <button type="button" class="calc-btn" onclick="calcInput('9')">9</button>
+            <button type="button" class="calc-btn" onclick="calcInput('/')">÷</button>
+            <button type="button" class="calc-btn" onclick="calcInput('4')">4</button>
+            <button type="button" class="calc-btn" onclick="calcInput('5')">5</button>
+            <button type="button" class="calc-btn" onclick="calcInput('6')">6</button>
+            <button type="button" class="calc-btn" onclick="calcInput('*')">×</button>
+            <button type="button" class="calc-btn" onclick="calcInput('1')">1</button>
+            <button type="button" class="calc-btn" onclick="calcInput('2')">2</button>
+            <button type="button" class="calc-btn" onclick="calcInput('3')">3</button>
+            <button type="button" class="calc-btn" onclick="calcInput('-')">-</button>
+            <button type="button" class="calc-btn" onclick="calcClear()" style="background:#7f1d1d; color:white;">C</button>
+            <button type="button" class="calc-btn" onclick="calcInput('0')">0</button>
+            <button type="button" class="calc-btn" onclick="calcResult()" style="background:#00ff41; color:black; font-weight:bold;">=</button>
+            <button type="button" class="calc-btn" onclick="calcInput('+')">+</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Matrix Hacker Rain Animation
+    const canvas = document.getElementById('matrixCanvas');
+    const ctx = canvas.getContext('2d');
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+    const chars = 'ASNE0123456789$+-*/=%@#&';
+    const fontSize = 14;
+    let columns = Math.floor(canvas.width / fontSize);
+    let drops = Array(columns).fill(1);
+
+    function drawMatrix() {
+        ctx.fillStyle = 'rgba(7, 11, 9, 0.08)';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.fillStyle = '#00ff41';
+        ctx.font = fontSize + 'px monospace';
+        for (let i = 0; i < drops.length; i++) {
+            const text = chars.charAt(Math.floor(Math.random() * chars.length));
+            ctx.fillText(text, i * fontSize, drops[i] * fontSize);
+            if (drops[i] * fontSize > canvas.height && Math.random() > 0.975) {
+                drops[i] = 0;
+            }
+            drops[i]++;
+        }
+    }
+    setInterval(drawMatrix, 45);
+    window.addEventListener('resize', () => {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+        columns = Math.floor(canvas.width / fontSize);
+        drops = Array(columns).fill(1);
+    });
+
+    // Safe Storage Helper
+    let memoryRecords = [];
+    let memoryPass = '1234';
+    let memoryLang = 'am';
+
+    function getSavedRecords() {
+        try {
+            const data = localStorage.getItem('musicShopRecords');
+            return data ? JSON.parse(data) : memoryRecords;
+        } catch (e) { return memoryRecords; }
+    }
+    function setSavedRecords(data) {
+        memoryRecords = data;
+        try { localStorage.setItem('musicShopRecords', JSON.stringify(data)); } catch (e) {}
+    }
+    function getSavedPassword() {
+        try { return localStorage.getItem('musicShopPass') || memoryPass; } catch (e) { return memoryPass; }
+    }
+    function setSavedPassword(pass) {
+        memoryPass = pass;
+        try { localStorage.setItem('musicShopPass', pass); } catch (e) {}
+    }
+    function getSavedLang() {
+        try { return localStorage.getItem('musicShopLang') || memoryLang; } catch (e) { return memoryLang; }
+    }
+    function setSavedLang(lang) {
+        memoryLang = lang;
+        try { localStorage.setItem('musicShopLang', lang); } catch (e) {}
+    }
+
+    let records = getSavedRecords();
+    let appPassword = getSavedPassword();
+    let currentLang = getSavedLang();
+    let pendingDeleteId = null;
+    let pendingDeleteAll = false;
+
+    const i18n = {
+        am: {
+            appTitle: 'የሙዚቃ ቤት ሽያጭ እና ትርፍ መዝገብ',
+            btnLang: '🌐 English',
+            btnCalc: '🧮 ካልኩሌተር',
+            btnChangePass: '🔑 የይለፍ ቃል ቀይር',
+            btnLock: '🔒 ቆልፍ',
+            lblTotalSales: 'ጠቅላላ የተሸጠበት (ገቢ)',
+            lblTotalCost: 'ጠቅላላ የእቃ መግዣ ዋጋ',
+            lblTotalExpense: 'ጠቅላላ የስራ ማስኬጃ ወጪ',
+            lblNetProfit: 'የተጣራ ትርፍ (Net Profit)',
+            lblTxType: 'የዝውውር አይነት',
+            optSale: 'የእቃ ሽያጭ / አገልግሎት (የተገዛበት እና የተሸጠበት)',
+            optExpense: 'ሌላ ወጪ (የቤት ኪራይ፣ መብራት፣ ወዘተ)',
+            lblCategory: 'ዘርፍ / የእቃ አይነት',
+            categories: {
+                flash: 'ፍላሽ / ሚሞሪ ካርድ',
+                music: 'ሙዚቃ መጫን / አገልግሎት',
+                speaker: 'ስፒከር / ኤርፎን / ገመድ',
+                studio: 'ስቱዲዮ ቀረጻ / ሚክሲንግ',
+                rent: 'የቤት ኪራይ / መብራት',
+                other: 'ሌላ'
+            },
+            lblDate: 'ቀን',
+            lblBuyPrice: 'እቃው የተገዛበት ዋጋ (በብር)',
+            phBuyPrice: 'ለምሳሌ: 350',
+            lblSellPriceSale: 'እቃው የተሸጠበት ዋጋ (በብር)',
+            lblSellPriceExp: 'የወጪው መጠን (በብር)',
+            phSellPrice: 'ለምሳሌ: 500',
+            lblDesc: 'የእቃው ስም / ማብራሪያ',
+            phDesc: 'ለምሳሌ: 32GB ፍላሽ / ለአበበ',
+            lblLiveProfit: 'ከዚህ ሽያጭ የሚገኝ ትርፍ፦',
+            btnSubmit: '+ መዝግብ',
+            tblTitle: '>_ ASNE | የተመዘገቡ ዝውውሮች ዝርዝር',
+            btnExcel: '📥 ወደ Excel (CSV) አውርድ',
+            btnClearAll: '🗑️ ሁሉንም አጥፋ',
+            thDate: 'ቀን',
+            thCat: 'ዘርፍ እና ማብራሪያ',
+            thBuy: 'የተገዛበት ዋጋ',
+            thSell: 'የተሸጠበት ዋጋ',
+            thExp: 'ሌላ ወጪ',
+            thProfit: 'ትርፍ / ኪሳራ',
+            thAction: 'ድርጊት',
+            btnDelete: 'ሰርዝ',
+            currency: 'ብር',
+            lockTitle: '🔒 ወደ ASNE ሲስተም ለመግባት የይለፍ ቃል ያስገቡ',
+            lockHint: 'ነባሪ የይለፍ ቃል: 1234',
+            phUnlock: 'የይለፍ ቃል ያስገቡ...',
+            btnUnlock: 'ግባ (UNLOCK)',
+            delSingleTitle: '⚠️ ይህን መረጃ ለማጥፋት የይለፍ ቃል ያስገቡ',
+            delAllTitle: '⚠️ ሁሉንም መረጃ ለማጥፋት የይለፍ ቃል ያስገቡ',
+            btnConfirmDel: 'አጥፋ',
+            btnCancelDel: 'ተመለስ',
+            calcTitle: '🧮 ASNE ካልኩሌተር',
+            calcError: 'ስህተት',
+            toastSaved: '✅ በASNE መዝገብ ላይ በተሳካ ሁኔታ ተመዝግቧል!',
+            toastDeleted: '🗑️ መረጃው ተሰርዟል!',
+            toastCleared: '🗑️ ሁሉም መረጃዎች ጠፍተዋል!',
+            alertInvalidAmount: 'እባክዎ ትክክለኛ የመሸጫ ዋጋ ወይም የወጪ መጠን ያስገቡ!',
+            alertNoRecordsDel: 'የሚጠፋ የተመዘገበ መረጃ የለም!',
+            alertNoRecordsExp: 'የሚወርድ መረጃ የለም!',
+            alertWrongPass: '❌ የተሳሳተ የይለፍ ቃል!',
+            alertWrongPassDel: '❌ የተሳሳተ የይለፍ ቃል! መረጃው አልጠፋም።',
+            promptOldPass: 'የአሁኑን የይለፍ ቃል ያስገቡ (ነባሪው 1234 ነው):',
+            promptNewPass: 'አዲስ የይለፍ ቃል ያስገቡ:',
+            alertPassChanged: '✅ የይለፍ ቃል በተሳካ ሁኔታ ተቀይሯል!',
+            csvHeader: 'ASNE - ቀን,ዘርፍ,ማብራሪያ,የተገዛበት ዋጋ,የተሸጠበት ዋጋ,ሌላ ወጪ,ትርፍ/ኪሳራ'
+        },
+        en: {
+            appTitle: 'Music Shop Sales & Profit Ledger',
+            btnLang: '🌐 አማርኛ',
+            btnCalc: '🧮 Calculator',
+            btnChangePass: '🔑 Change Password',
+            btnLock: '🔒 Lock',
+            lblTotalSales: 'Total Sales (Revenue)',
+            lblTotalCost: 'Total Item Cost',
+            lblTotalExpense: 'Total Operating Expense',
+            lblNetProfit: 'Net Profit',
+            lblTxType: 'Transaction Type',
+            optSale: 'Item Sale / Service (Buy & Sell Price)',
+            optExpense: 'Other Expense (Rent, Electricity, etc.)',
+            lblCategory: 'Category / Item Type',
+            categories: {
+                flash: 'Flash Drive / Memory Card',
+                music: 'Music Transfer / Service',
+                speaker: 'Speaker / Earphone / Cable',
+                studio: 'Studio Recording / Mixing',
+                rent: 'Shop Rent / Electricity',
+                other: 'Other'
+            },
+            lblDate: 'Date',
+            lblBuyPrice: 'Purchase Price (ETB)',
+            phBuyPrice: 'e.g. 350',
+            lblSellPriceSale: 'Selling Price (ETB)',
+            lblSellPriceExp: 'Expense Amount (ETB)',
+            phSellPrice: 'e.g. 500',
+            lblDesc: 'Item Name / Description',
+            phDesc: 'e.g. 32GB Flash / For Abebe',
+            lblLiveProfit: 'Estimated Profit from Sale:',
+            btnSubmit: '+ Save Record',
+            tblTitle: '>_ ASNE | Recorded Transactions List',
+            btnExcel: '📥 Export to Excel (CSV)',
+            btnClearAll: '🗑️ Clear All',
+            thDate: 'Date',
+            thCat: 'Category & Description',
+            thBuy: 'Buy Price',
+            thSell: 'Sell Price',
+            thExp: 'Expense',
+            thProfit: 'Profit / Loss',
+            thAction: 'Action',
+            btnDelete: 'Delete',
+            currency: 'ETB',
+            lockTitle: '🔒 Enter Password to Access ASNE System',
+            lockHint: 'Default Password: 1234',
+            phUnlock: 'Enter password...',
+            btnUnlock: 'UNLOCK',
+            delSingleTitle: '⚠️ Enter Password to Delete Record',
+            delAllTitle: '⚠️ Enter Password to Clear All Records',
+            btnConfirmDel: 'Delete',
+            btnCancelDel: 'Cancel',
+            calcTitle: '🧮 ASNE Calculator',
+            calcError: 'Error',
+            toastSaved: '✅ Saved to ASNE Ledger!',
+            toastDeleted: '🗑️ Record deleted!',
+            toastCleared: '🗑️ All records cleared!',
+            alertInvalidAmount: 'Please enter a valid selling price or expense amount!',
+            alertNoRecordsDel: 'No records available to delete!',
+            alertNoRecordsExp: 'No records available to export!',
+            alertWrongPass: '❌ Incorrect password!',
+            alertWrongPassDel: '❌ Incorrect password! Record was not deleted.',
+            promptOldPass: 'Enter current password (default is 1234):',
+            promptNewPass: 'Enter new password:',
+            alertPassChanged: '✅ Password changed successfully!',
+            csvHeader: 'ASNE - Date,Category,Description,Buy Price,Sell Price,Other Expense,Profit/Loss'
+        }
+    };
+
+    function applyLanguage() {
+        const t = i18n[currentLang];
+        document.documentElement.lang = currentLang;
+
+        document.getElementById('appTitle').innerText = t.appTitle;
+        document.getElementById('btnLang').innerText = t.btnLang;
+        document.getElementById('btnLangLock').innerText = t.btnLang;
+        document.getElementById('btnCalc').innerText = t.btnCalc;
+        document.getElementById('btnChangePass').innerText = t.btnChangePass;
+        document.getElementById('btnLock').innerText = t.btnLock;
+
+        document.getElementById('lblTotalSales').innerText = t.lblTotalSales;
+        document.getElementById('lblTotalCost').innerText = t.lblTotalCost;
+        document.getElementById('lblTotalExpense').innerText = t.lblTotalExpense;
+        document.getElementById('lblNetProfit').innerText = t.lblNetProfit;
+
+        document.getElementById('lblTxType').innerText = t.lblTxType;
+        document.getElementById('optSale').innerText = t.optSale;
+        document.getElementById('optExpense').innerText = t.optExpense;
+
+        document.getElementById('lblCategory').innerText = t.lblCategory;
+        document.getElementById('catFlash').innerText = t.categories.flash;
+        document.getElementById('catMusic').innerText = t.categories.music;
+        document.getElementById('catSpeaker').innerText = t.categories.speaker;
+        document.getElementById('catStudio').innerText = t.categories.studio;
+        document.getElementById('catRent').innerText = t.categories.rent;
+        document.getElementById('catOther').innerText = t.categories.other;
+
+        document.getElementById('lblDate').innerText = t.lblDate;
+        document.getElementById('lblBuyPrice').innerText = t.lblBuyPrice;
+        document.getElementById('buyPrice').placeholder = t.phBuyPrice;
+        document.getElementById('sellPrice').placeholder = t.phSellPrice;
+        document.getElementById('lblDesc').innerText = t.lblDesc;
+        document.getElementById('description').placeholder = t.phDesc;
+        document.getElementById('lblLiveProfit').innerText = t.lblLiveProfit;
+        document.getElementById('btnSubmit').innerText = t.btnSubmit;
+
+        document.getElementById('tblTitle').innerText = t.tblTitle;
+        document.getElementById('btnExcel').innerText = t.btnExcel;
+        document.getElementById('btnClearAll').innerText = t.btnClearAll;
+        document.getElementById('thDate').innerText = t.thDate;
+        document.getElementById('thCat').innerText = t.thCat;
+        document.getElementById('thBuy').innerText = t.thBuy;
+        document.getElementById('thSell').innerText = t.thSell;
+        document.getElementById('thExp').innerText = t.thExp;
+        document.getElementById('thProfit').innerText = t.thProfit;
+        document.getElementById('thAction').innerText = t.thAction;
+
+        document.getElementById('lockTitle').innerText = t.lockTitle;
+        document.getElementById('lockHint').innerText = t.lockHint;
+        document.getElementById('unlockPassInput').placeholder = t.phUnlock;
+        document.getElementById('btnUnlock').innerText = t.btnUnlock;
+
+        document.getElementById('deletePassInput').placeholder = t.phUnlock;
+        document.getElementById('btnConfirmDel').innerText = t.btnConfirmDel;
+        document.getElementById('btnCancelDel').innerText = t.btnCancelDel;
+        document.getElementById('calcTitle').innerText = t.calcTitle;
+
+        if (pendingDeleteAll) {
+            document.getElementById('deleteModalTitle').innerText = t.delAllTitle;
+        } else {
+            document.getElementById('deleteModalTitle').innerText = t.delSingleTitle;
+        }
+
+        toggleFields();
+        saveAndRender();
+    }
+
+    function toggleLanguage() {
+        currentLang = currentLang === 'am' ? 'en' : 'am';
+        setSavedLang(currentLang);
+        applyLanguage();
+    }
+
+    function setTodayDate() {
+        const today = new Date();
+        const yyyy = today.getFullYear();
+        const mm = String(today.getMonth() + 1).padStart(2, '0');
+        const dd = String(today.getDate()).padStart(2, '0');
+        document.getElementById('txDate').value = `${yyyy}-${mm}-${dd}`;
+    }
+    setTodayDate();
+
+    function showToast(msg) {
+        const toast = document.getElementById('toastMsg');
+        toast.innerText = msg;
+        toast.style.display = 'block';
+        setTimeout(() => { toast.style.display = 'none'; }, 2500);
+    }
+
+    function toggleFields() {
+        const t = i18n[currentLang];
+        const type = document.getElementById('txType').value;
+        const buyGroup = document.getElementById('buyPriceGroup');
+        const sellLabel = document.getElementById('sellPriceLabel');
+        if (type === 'expense') {
+            buyGroup.style.display = 'none';
+            sellLabel.innerText = t.lblSellPriceExp;
+        } else {
+            buyGroup.style.display = 'block';
+            sellLabel.innerText = t.lblSellPriceSale;
+        }
+        calcLiveProfit();
+    }
+
+    function calcLiveProfit() {
+        const t = i18n[currentLang];
+        const type = document.getElementById('txType').value;
+        const buy = parseFloat(document.getElementById('buyPrice').value) || 0;
+        const sell = parseFloat(document.getElementById('sellPrice').value) || 0;
+        const liveText = document.getElementById('liveProfitText');
+
+        if (type === 'expense') {
+            liveText.innerText = `-${sell.toFixed(2)} ${t.currency}`;
+            liveText.style.color = '#ff3333';
+        } else {
+            const profit = sell - buy;
+            liveText.innerText = `${profit.toFixed(2)} ${t.currency}`;
+            liveText.style.color = profit >= 0 ? '#00ff41' : '#ff3333';
+        }
+    }
+
+    function addRecord() {
+        const t = i18n[currentLang];
+        const type = document.getElementById('txType').value;
+        const categoryKey = document.getElementById('category').value;
+        let date = document.getElementById('txDate').value;
+        if (!date) {
+            setTodayDate();
+            date = document.getElementById('txDate').value;
+        }
+        const buy = type === 'sale' ? (parseFloat(document.getElementById('buyPrice').value) || 0) : 0;
+        const amount = parseFloat(document.getElementById('sellPrice').value) || 0;
+        const desc = document.getElementById('description').value.trim();
+
+        if (amount <= 0) {
+            alert(t.alertInvalidAmount);
+            return;
+        }
+
+        const record = {
+            id: Date.now(),
+            type,
+            categoryKey,
+            date,
+            buy,
+            sell: type === 'sale' ? amount : 0,
+            expense: type === 'expense' ? amount : 0,
+            desc
+        };
+
+        records.unshift(record);
+        saveAndRender();
+        showToast(t.toastSaved);
+
+        document.getElementById('buyPrice').value = '';
+        document.getElementById('sellPrice').value = '';
+        document.getElementById('description').value = '';
+        calcLiveProfit();
+    }
+
+    function requestDeleteSingle(id) {
+        const t = i18n[currentLang];
+        pendingDeleteId = id;
+        pendingDeleteAll = false;
+        document.getElementById('deleteModalTitle').innerText = t.delSingleTitle;
+        document.getElementById('deletePassInput').value = '';
+        document.getElementById('deleteModal').style.display = 'flex';
+        document.getElementById('deletePassInput').focus();
+    }
+
+    function requestDeleteAll() {
+        const t = i18n[currentLang];
+        if (records.length === 0) {
+            alert(t.alertNoRecordsDel);
+            return;
+        }
+        pendingDeleteId = null;
+        pendingDeleteAll = true;
+        document.getElementById('deleteModalTitle').innerText = t.delAllTitle;
+        document.getElementById('deletePassInput').value = '';
+        document.getElementById('deleteModal').style.display = 'flex';
+        document.getElementById('deletePassInput').focus();
+    }
+
+    function closeDeleteModal() {
+        document.getElementById('deleteModal').style.display = 'none';
+        pendingDeleteId = null;
+        pendingDeleteAll = false;
+    }
+
+    function confirmDeleteAction() {
+        const t = i18n[currentLang];
+        const enteredPass = document.getElementById('deletePassInput').value;
+        if (enteredPass !== appPassword) {
+            alert(t.alertWrongPassDel);
+            return;
+        }
+        if (pendingDeleteAll) {
+            records = [];
+            showToast(t.toastCleared);
+        } else if (pendingDeleteId !== null) {
+            records = records.filter(r => r.id !== pendingDeleteId);
+            showToast(t.toastDeleted);
+        }
+        saveAndRender();
+        closeDeleteModal();
+    }
+
+    function getCategoryDisplay(r) {
+        const t = i18n[currentLang];
+        if (r.categoryKey && t.categories[r.categoryKey]) {
+            return t.categories[r.categoryKey];
+        }
+        return r.category || r.categoryKey || '';
+    }
+
+    function saveAndRender() {
+        const t = i18n[currentLang];
+        setSavedRecords(records);
+        const tbody = document.getElementById('recordsTable');
+        tbody.innerHTML = '';
+
+        let totalSales = 0, totalCost = 0, totalExpense = 0;
+
+        records.forEach(r => {
+            totalSales += r.sell;
+            totalCost += r.buy;
+            totalExpense += r.expense;
+
+            const profit = r.type === 'sale' ? (r.sell - r.buy) : -r.expense;
+            const profitColor = profit >= 0 ? '#00ff41' : '#ff3333';
+            const profitSign = profit > 0 ? '+' : '';
+            const catLabel = getCategoryDisplay(r);
+
+            tbody.innerHTML += `
+                <tr>
+                    <td>${r.date}</td>
+                    <td><strong>${catLabel}</strong> ${r.desc ? '<br><small style="color:#86efac;">' + r.desc + '</small>' : ''}</td>
+                    <td>${r.type === 'sale' ? r.buy.toFixed(2) + ' ' + t.currency : '-'}</td>
+                    <td>${r.type === 'sale' ? r.sell.toFixed(2) + ' ' + t.currency : '-'}</td>
+                    <td>${r.type === 'expense' ? r.expense.toFixed(2) + ' ' + t.currency : '-'}</td>
+                    <td style="color:${profitColor}; font-weight:bold;">${profitSign}${profit.toFixed(2)} ${t.currency}</td>
+                    <td><button type="button" class="btn-delete" onclick="requestDeleteSingle(${r.id})">${t.btnDelete}</button></td>
+                </tr>
+            `;
+        });
+
+        const netProfit = totalSales - totalCost - totalExpense;
+        document.getElementById('totalSales').innerText = `${totalSales.toFixed(2)} ${t.currency}`;
+        document.getElementById('totalCost').innerText = `${totalCost.toFixed(2)} ${t.currency}`;
+        document.getElementById('totalExpense').innerText = `${totalExpense.toFixed(2)} ${t.currency}`;
+        document.getElementById('netProfit').innerText = `${netProfit.toFixed(2)} ${t.currency}`;
+    }
+
+    function exportCSV() {
+        const t = i18n[currentLang];
+        if (records.length === 0) return alert(t.alertNoRecordsExp);
+        let csv = '\uFEFF' + t.csvHeader + '\n';
+        records.forEach(r => {
+            const profit = r.type === 'sale' ? (r.sell - r.buy) : -r.expense;
+            const catLabel = getCategoryDisplay(r);
+            csv += `${r.date},"${catLabel}","${r.desc}",${r.buy},${r.sell},${r.expense},${profit}\n`;
+        });
+        const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+        const link = document.createElement('a');
+        link.href = URL.createObjectURL(blob);
+        link.download = 'ASNE_music_shop_sales.csv';
+        link.click();
+    }
+
+    function lockScreen() {
+        document.getElementById('unlockPassInput').value = '';
+        document.getElementById('lockModal').style.display = 'flex';
+        document.getElementById('unlockPassInput').focus();
+    }
+
+    function unlockScreen() {
+        const t = i18n[currentLang];
+        const input = document.getElementById('unlockPassInput').value;
+        if (input === appPassword) {
+            document.getElementById('lockModal').style.display = 'none';
+            document.getElementById('unlockPassInput').value = '';
+        } else {
+            alert(t.alertWrongPass);
+        }
+    }
+
+    function changePassword() {
+        const t = i18n[currentLang];
+        const oldPass = prompt(t.promptOldPass);
+        if (oldPass === appPassword) {
+            const newPass = prompt(t.promptNewPass);
+            if (newPass && newPass.trim() !== '') {
+                appPassword = newPass.trim();
+                setSavedPassword(appPassword);
+                alert(t.alertPassChanged);
+            }
+        } else if (oldPass !== null) {
+            alert(t.alertWrongPass);
+        }
+    }
+
+    function openCalc() { document.getElementById('calcModal').style.display = 'flex'; }
+    function closeCalc() { document.getElementById('calcModal').style.display = 'none'; }
+    function calcInput(val) { document.getElementById('calcDisplay').value += val; }
+    function calcClear() { document.getElementById('calcDisplay').value = ''; }
+    function calcResult() {
+        const t = i18n[currentLang];
+        try {
+            document.getElementById('calcDisplay').value = eval(document.getElementById('calcDisplay').value);
+        } catch {
+            document.getElementById('calcDisplay').value = t.calcError;
+        }
+    }
+
+    applyLanguage();
+    window.onload = () => {
+        document.getElementById('unlockPassInput').focus();
+    };
+</script>
+
+</body>
+</html>
